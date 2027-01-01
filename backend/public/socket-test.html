@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicTrace - Real-time test</title>
+<style>
+  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --card:#f4f4f5; --border:#d4d4d8; --ok:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#18181b; --fg:#f4f4f5; --muted:#a1a1aa; --card:#27272a; --border:#3f3f46; --ok:#4ade80; --bad:#f87171; }
+  }
+  body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); margin:0; padding:16px; max-width:720px; }
+  h1 { font-size:1.2rem; margin:0 0 4px; }
+  .status { color:var(--muted); margin-bottom:12px; }
+  .status b.on { color:var(--ok); } .status b.off { color:var(--bad); }
+  button { padding:8px 12px; margin:0 6px 8px 0; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--fg); }
+  #log { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px; height:320px; overflow:auto; font:12px/1.5 ui-monospace, monospace; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+  <h1>CivicTrace real-time test</h1>
+  <div class="status">Socket: <b id="state" class="off">disconnected</b></div>
+  <p style="color:var(--muted)">Open this page in two tabs. Use the buttons in one tab and watch the events arrive in both.</p>
+  <button id="create">File sample complaint</button>
+  <button id="progress">Last one: IN_PROGRESS</button>
+  <button id="resolve">Last one: Resolve</button>
+  <button id="clear">Clear log</button>
+  <div id="log"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const logEl = document.getElementById('log');
+    const stateEl = document.getElementById('state');
+    let lastId = null;
+
+    function log(label, data) {
+      const time = new Date().toLocaleTimeString();
+      logEl.textContent += `[${time}] ${label}\n${data ? JSON.stringify(data, null, 2) + '\n' : ''}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // Real-time channel: the server pushes events here whenever a complaint changes.
+    const socket = io();
+    socket.on('connect', () => { stateEl.textContent = 'connected'; stateEl.className = 'on'; });
+    socket.on('disconnect', () => { stateEl.textContent = 'disconnected'; stateEl.className = 'off'; });
+    socket.on('realtime:ready', (d) => log('realtime:ready', d));
+    socket.on('complaint:created', (d) => { lastId = d.complaint_id; log('EVENT complaint:created', d); });
+    socket.on('complaint:updated', (d) => log('EVENT complaint:updated', d));
+
+    // REST calls: these change MySQL; the server then broadcasts the events above.
+    async function call(method, url, body) {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      log(`${method} ${url} -> ${res.status}`, data);
+      return data;
+    }
+
+    document.getElementById('create').onclick = async () => {
+      const data = await call('POST', '/api/complaints', {
+        citizen_id: 1, dept_id: 1, area: 'Ward 1', category: 'Pipe Leakage',
+        description: 'Created from the test page',
+      });
+      if (data.complaint_id) lastId = data.complaint_id;
+    };
+    document.getElementById('progress').onclick = () => {
+      if (!lastId) return log('File a sample complaint first');
+      call('PATCH', `/api/complaints/${lastId}/status`, { status: 'IN_PROGRESS' });
+    };
+    document.getElementById('resolve').onclick = () => {
+      if (!lastId) return log('File a sample complaint first');
+      call('POST', `/api/complaints/${lastId}/resolve`, {});
+    };
+    document.getElementById('clear').onclick = () => { logEl.textContent = ''; };
+  </script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CivicTrace | Complaints</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17233b;--muted:#576983;--line:#dfe5ed;--blue:#2456cc}
+body{color:var(--ink);background:#f5f7fb;margin:0;font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+svg{width:20px;height:20px;vertical-align:middle;flex-shrink:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d4dde8;border-radius:8px;padding:10px 16px;gap:8px;background:white;font-weight:600;transition:background .15s}
+button:hover{background:#edf2fa}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 2px 4px #244eb21c}
+button.primary:hover{background:#1646b9}
+button:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #98baff;outline-offset:2px}
+aside{background:#142443;color:white;position:fixed;top:0;bottom:0;left:0;width:230px;padding:27px 15px;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;font-size:24px;font-weight:700;letter-spacing:-.85px;padding-left:11px}
+.brand svg{color:#82decd;width:35px;height:35px}
+nav{margin-top:45px}
+nav button{color:#ced9ed;border:none;background:none;width:100%;justify-content:flex-start;padding:13px 15px;gap:12px;margin:3px 0;font-weight:500}
+nav button.on{background:#2a4573;color:white;font-weight:600}
+nav button.on svg{color:#8fe0d2}
+nav button:hover{background:#22385f}
+small{font-size:12px;color:var(--muted)}
+nav small{font-size:11px;display:block;text-transform:uppercase;letter-spacing:1.6px;color:#97afd1;margin:25px 15px 8px;font-weight:700}
+.foot{color:#cbd7e9;border-top:1px solid #344563;margin:auto 10px 0;padding:18px 0 0;font-size:14px;display:flex;gap:11px;align-items:center}
+.foot small{color:#a0b6d7}
+.avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#c4e8e4;color:#143e49;font-weight:bold;font-size:13px}
+main{margin-left:230px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{height:68px;background:white;border-bottom:1px solid var(--line);padding:0 3.6%;font-size:14px}
+.crumb{display:flex;align-items:center;gap:12px;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.crumb svg{width:16px}
+#date{display:flex;align-items:center;gap:11px;color:var(--muted)}
+#date input{width:158px;padding:7px 10px;font-weight:600;color:var(--ink)}
+#view{padding:30px 3.6% 85px;margin:auto;max-width:1410px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-.9px;line-height:1.3}
+h2{font-size:18px;letter-spacing:-.35px}
+h3{font-size:16px}
+p{color:var(--muted);margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:25px 0}
+.card,.panel,.alert{background:white;border-radius:12px;border:1px solid var(--line);box-shadow:0 2px 4px #14244304;overflow:hidden}
+.card{display:flex;gap:15px;align-items:center;padding:19px 18px;color:var(--muted);font-size:14px}
+.card b{display:block;font-size:27px;color:var(--ink);line-height:1.25;margin-top:3px}
+.symbol{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;color:#2757c5;background:#e9f0ff}
+.symbol svg{width:23px;height:23px}
+.bar{padding:16px 22px;min-height:66px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;white-space:nowrap}
+th{font-size:13px;font-weight:600;color:var(--muted);background:#f7f9fc;height:42px}
+td,th{padding:0 13px;border-top:1px solid #e5eaf1}
+td{height:57px}
+td:first-child,th:first-child{padding-left:22px}
+td:last-child,th:last-child{padding-right:22px}
+td b{font-weight:600}
+tr[data-id]{cursor:pointer}
+tr[data-id]:hover{background:#f3f7ff}
+.link{border:0;padding:0;background:transparent;color:var(--blue);font-size:14px}
+.link:hover{text-decoration:underline;background:none}
+.pill{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:4px 11px;background:#fff3d8;color:#8c5206}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.IN_PROGRESS{background:#e9efff;color:#224fb8}
+.RESOLVED{background:#def7ee;color:#087352}
+input,select,textarea{border:1px solid #ccd6e3;background:white;border-radius:7px;padding:10px 12px;width:100%;min-width:0}
+.bar select{width:152px;font-size:14px;padding:7px 10px}
+label{display:block;font-size:14px;font-weight:600}
+label input,label select,label textarea{display:block;margin-top:7px;font-weight:400;font-size:15px}
+dialog{border:0;padding:0;color:var(--ink);width:610px;max-width:95vw;border-radius:16px;box-shadow:0 24px 80px #071c3f3a}
+dialog::backdrop{background:#10233e65}
+dialog .bar{border-bottom:1px solid var(--line);padding:20px 27px}
+dialog h2{font-size:21px}
+.close{border:0;padding:5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:21px;padding:24px 27px}
+.wide{grid-column:1/-1}
+textarea{resize:vertical;height:85px}
+.actions{border-top:1px solid var(--line);padding:19px 27px;justify-content:flex-end;background:#fafbfd}
+.info{padding:22px 25px;display:flex;align-items:center;gap:16px;border:1px solid #cfdef9;background:#ebf2ff;border-radius:11px;margin:25px 0}
+.info .symbol{background:white}
+.info p{font-size:14px;color:#425777}
+.alert{display:grid;grid-template-columns:1.1fr 1fr .95fr;align-items:center;gap:12px;padding:20px 24px;margin-top:14px}
+.alert h3{margin-top:5px}
+.alert strong{font-size:23px;color:#244fbc;margin-right:6px}
+.alert b{display:block}
+.alert p{font-size:14px;margin:0}
+.alert>div:not(:first-child){border-left:1px solid var(--line);padding-left:27px}
+.empty{text-align:center;padding:60px 12px;color:var(--muted)}
+.detail{padding:23px 27px 0}
+.detail h2{margin:12px 0 5px}
+.detail p{overflow-wrap:anywhere;color:#34455d}
+.grid small{display:block;margin-bottom:4px;font-size:13px}
+.note{padding:13px 17px;background:#edf4ff;border-radius:8px;font-size:14px}
+.note.RESOLVED{background:#e2f8ef}
+#err{position:fixed;bottom:15px;right:15px;background:#9b2929;color:white;padding:10px 22px;border-radius:9px}
+#err:empty{display:none}
+.scroll{overflow:auto}
+@media(max-width:1120px){aside{width:190px;padding:22px 6px}main{margin-left:190px}.card{padding:14px 11px;gap:9px}.card .symbol{width:33px;height:33px}td,th{padding:0 9px}table{font-size:13px}}
+@media(max-width:900px){aside{position:static;width:100%;padding:12px}.brand{font-size:20px}nav{display:flex;overflow:auto;margin-top:8px}nav small,.foot,.crumb span{display:none}nav button{font-size:13px;padding:8px;width:auto;white-space:nowrap}main{margin:0}.cards{grid-template-columns:1fr 1fr;gap:8px}.alert{grid-template-columns:1fr}.alert>div:not(:first-child){padding:0;border:0}.crumb svg{display:none}header{gap:5px}.row{flex-wrap:wrap}.grid{padding:15px;gap:14px}.bar{padding:12px}.card b{font-size:22px}#date{font-size:12px;gap:4px}#date input{width:138px}.info{padding:14px}.info .symbol{display:none}h1{font-size:25px}}
+@media(min-width:901px){
+.brand,nav button,.card,.foot,.row,.crumb,#date,.info,button,.pill{gap:0}
+.brand svg,.foot .avatar,nav button svg{margin-right:11px}
+.card .symbol,.info .symbol{margin-right:15px}
+button svg{margin-right:8px}.close svg{margin:0}
+.crumb i{margin:0 9px}#date input{margin-left:10px}
+.pill:before{margin-right:7px}.actions button+button{margin-left:12px}
+}
+dialog{overflow:hidden auto}dialog .bar{background:white}
+#day{width:159px;margin-left:12px;padding:8px 12px;color:var(--ink);font-size:14px}
+</style></head><body>
+<aside><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 18 4l15 9M5 30h26M8 15v10M15 15v10M22 15v10M29 15v10"/></svg>CivicTrace</div><nav></nav><div class="foot"><span class="avatar">EV</span><div>E. Varshith<br><small>DBMS project</small></div></div></aside>
+<main><header><div class="crumb"><span>Workspace</span><i></i><b id="loc"></b></div><label id="date">Demo date<select id="day" aria-label="Demo date"><option value="2026-11-02">2 Nov 2026</option><option value="2026-11-10">10 Nov 2026</option><option value="2026-11-17">17 Nov 2026</option><option value="2026-11-24">24 Nov 2026</option></select></label></header><div id="view"></div></main>
+<dialog></dialog><div id="err" role="alert"></div>
+<script>
+const $=s=>document.querySelector(s)
+const icons={
+ list:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4',
+ signal:'M3 12h4l3-8 4 16 3-8h4',
+ up:'M5 18l7-7 7 7M5 11l7-7 7 7',
+ chart:'M4 3v17h17M9 15V9m5 6V5m5 10v-4',
+ plus:'M12 5v14M5 12h14', x:'M6 6l12 12M6 18 18 6', right:'M9 6l6 6-6 6',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ work:'M21 12a9 9 0 1 1-9-9M16 4l1 1m3 3 1 1M12 12l5-5',
+ check:'M21 12a9 9 0 1 1-6-8M9 11l3 3 9-10',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+ calendar:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
+const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\x22/g,"&quot;")
+const date=d=>new Date(d.slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+const day=$('#day'),dialog=$('dialog'),view=$('#view')
+const titles=['Complaints','Pattern alerts','Escalations','Accountability']
+const paths=['complaints','alerts','escalations','accountability']
+const labels={OPEN:'Open',IN_PROGRESS:'In progress',RESOLVED:'Resolved'}
+const badge=s=>'<span class="pill '+s+'">'+labels[s]+'</span>'
+const idstr=id=>'CT-'+String(id).padStart(3,'0')
+let current=0,filter='',citizens,depts,items=[]
+$('.crumb i').innerHTML=icon('right')
+async function api(path,body,method=body?'POST':'GET'){
+ const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const data=await r.json()
+ if(!r.ok)throw new Error(data.error)
+ return data
+}
+window.addEventListener('unhandledrejection',e=>{if(dialog.open)dialog.close();$('#err').textContent=e.reason.message;setTimeout(()=>$('#err').textContent='',5000)})
+const btn=(id,ico,text)=>'<button id="'+id+'" class="primary">'+icon(ico)+text+'</button>'
+const topbar=(title,desc,action='')=>'<div class="row"><div><h1>'+title+'</h1><p>'+desc+'</p></div>'+action+'</div>'
+const info=(i,t,p)=>'<div class="info"><div class="symbol">'+icon(i)+'</div><div><h3>'+t+'</h3><p>'+p+'</p></div></div>'
+const table=(heading,cols,body,tools='')=>'<section class="panel"><div class="row bar"><h2>'+heading+'</h2>'+tools+'</div><div class="scroll"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'
+const ref=id=>'<button class="link">'+idstr(id)+'</button>'
+function complaints(){
+ const counts=[items.length,...Object.keys(labels).map(s=>items.filter(c=>c.status===s).length)]
+ const cards=['Total complaints',...Object.values(labels)].map((s,i)=>'<div class="card"><div class="symbol" style="'+['','color:#b76b0f;background:#fff2d9','color:#6955c3;background:#f0edff','color:#088461;background:#e1f7ee'][i]+'">'+icon(['list','clock','work','check'][i])+'</div><div>'+s+'<b>'+counts[i]+'</b></div></div>').join('')
+ const tools='<select id="filter" aria-label="Filter by status"><option value="">All statuses</option>'+Object.entries(labels).map(([v,s])=>'<option value="'+v+'" '+(filter===v?'selected':'')+'>'+s+'</option>').join('')+'</select>'
+ const rows=items.filter(c=>!filter||c.status===filter).map(c=>'<tr data-id="'+c.complaint_id+'"><td>'+ref(c.complaint_id)+'</td><td><b>'+esc(c.category)+'</b></td><td>'+esc(c.area)+'</td><td>'+esc(c.dept_name)+'</td><td>'+date(c.filed_on)+'</td><td>'+badge(c.status)+'</td><td>'+icon('right')+'</td></tr>').join('')
+ view.innerHTML=topbar('Complaints','Register and track complaints across all wards.',btn('new','plus','New complaint'))+'<div class="cards">'+cards+'</div>'+table('Complaint register',['ID','Category','Area','Department','Filed on','Status',''],rows||'<tr><td colspan="7" class="empty">No matching complaints</td></tr>',tools)
+ $('#new').onclick=register
+ $('#filter').onchange=e=>{filter=e.target.value;complaints()}
+}
+function patterns(){
+ items.sort((a,b)=>b.detected_on.localeCompare(a.detected_on)||b.area.localeCompare(a.area))
+ view.innerHTML=topbar(titles[1],'Find recurring issues across wards.',btn('scan','search','Check patterns'))+info('signal','3 or more reports in 30 days','Group complaints by area, category and department. Each match creates an alert for the department head.')+(items.map(c=>'<section class="alert"><div><p>'+esc(c.area)+' &nbsp; · &nbsp; '+esc(c.dept_name)+'</p><h3>'+esc(c.category)+'</h3></div><div><strong>'+c.complaint_count+'</strong> complaints<p>Detected on '+date(c.detected_on)+'</p></div><div><b>'+esc(c.auth_name)+'</b><p>'+esc(c.designation)+'</p></div></section>').join('')||'<div class="panel empty">No pattern alerts yet. Run a check for the selected date.</div>')
+ $('#scan').onclick=async()=>{await api('run/detect-patterns',{today:day.value,days:30,min:3});await show(1)}
+}
+function escalations(){
+ items.sort((a,b)=>b.escalated_on.localeCompare(a.escalated_on)||b.complaint_id-a.complaint_id)
+ const rows=items.map(c=>'<tr data-id="'+c.complaint_id+'"><td>'+ref(c.complaint_id)+'</td><td><b>'+esc(c.category)+'</b></td><td>'+esc(c.area)+'</td><td>'+esc(c.reason)+'</td><td>'+esc(c.auth_name)+' · L'+c.level_no+'</td><td>'+date(c.escalated_on)+'</td></tr>').join('')
+ view.innerHTML=topbar(titles[2],'Review unresolved complaints and their assigned officers.',btn('run','up','Check overdue'))+info('clock','First escalation after 7 days','Level 1 · Section Officer &nbsp; → &nbsp; Level 2 · Department Head &nbsp; → &nbsp; Level 3 · Municipal Commissioner')+(rows?table('Escalation history',['Complaint','Category','Area','Reason','Officer','Escalated on'],rows):'<div class="panel empty">No escalations recorded. Check overdue complaints for the selected date.</div>')
+ $('#run').onclick=async()=>{await api('run/escalate',{today:day.value,days:7});await show(2)}
+}
+function accountability(){
+ items.sort((a,b)=>b.escalations-a.escalations||a.dept_name.localeCompare(b.dept_name))
+ const rows=items.map(c=>'<tr><td><b>'+esc(c.auth_name)+'</b></td><td>'+esc(c.designation)+'</td><td>'+esc(c.dept_name)+'</td><td>'+Number(c.escalations)+'</td><td><b style="color:'+(+c.still_pending?'#96570c':'#486079')+'">'+Number(c.still_pending)+'</b></td></tr>').join('')
+ view.innerHTML=topbar('Accountability','See how many complaints each officer received and how many still need action.')+'<div style="height:25px"></div>'+table('Officer report',['Officer','Designation','Department','Escalations','Still pending'],rows,'<small>Database view &nbsp;·&nbsp; v_accountability</small>')
+}
+async function show(i){
+ current=i;document.title='CivicTrace | '+titles[i];$('#loc').textContent=titles[i]
+ $('nav').innerHTML=titles.map((t,n)=>(n===0?'<small>Service desk</small>':n===1?'<small>Monitoring</small>':'')+'<button id="tab'+n+'" class="'+(i===n?'on':'')+'" onclick="show('+n+')">'+icon(['list','signal','up','chart'][n])+t+'</button>').join('')
+ const data=await api(paths[i]+'?limit=500')
+ if(current!==i)return
+ items=data;[complaints,patterns,escalations,accountability][i]();window.scrollTo(0,0)
+}
+function popup(title,html){
+ dialog.innerHTML='<div class="bar row"><h2>'+title+'</h2><button aria-label="Close" class="close" onclick="dialog.close()">'+icon('x')+'</button></div>'+html
+ if(!dialog.open)dialog.showModal()
+}
+const field=(label,id,opts)=>'<label>'+label+'<select id="'+id+'" required><option value="">Select '+label.toLowerCase()+'</option>'+opts.map(([id,v])=>'<option value="'+esc(id)+'">'+esc(v)+'</option>').join('')+'</select></label>'
+const options=a=>a.map(v=>[v,v])
+function register(){
+ popup('New complaint','<form><div class="grid">'+field('Citizen','person',citizens.map(c=>[c.citizen_id,c.citizen_name]))+field('Area','area',options(Array.from({length:10},(_,i)=>'Ward '+(i+1))))+field('Department','dept',depts.map(c=>[c.dept_id,c.dept_name]))+field('Category','cat',[])+'<label class="wide">Description<textarea id="desc" placeholder="Where is the problem and what happened?" maxlength="200" required></textarea></label><p class="wide">Filing date &nbsp; <b>'+date(day.value)+'</b></p></div><div class="actions row"><button type="button" onclick="dialog.close()">Cancel</button>'+btn('submit','check','Register complaint')+'</div></form>')
+ $('#dept').onchange=()=>{
+  const cats={'Water Supply':['No Water Supply','Pipe Leakage'],'Roads and Transport':['Potholes','Damaged Footpath'],'Sanitation':['Garbage Not Collected','Overflowing Drain']}
+  $('#cat').parentElement.outerHTML=field('Category','cat',options(cats[$('#dept').selectedOptions[0].text]||[]))
+ }
+ $('form').onsubmit=async e=>{e.preventDefault();$('#submit').disabled=true
+ const c=await api('complaints',{citizen_id:+$('#person').value,dept_id:+$('#dept').value,area:$('#area').value,category:$('#cat').value,description:$('#desc').value,filed_on:day.value})
+ filter='';await show(0);await detail(c.complaint_id,'Complaint registered')}
+}
+async function detail(id,title='Complaint details'){
+ const c=await api('complaints/'+id)
+ const data=[['Citizen',c.citizen_name],['Filed on',date(c.filed_on)],['Department',c.dept_name],['Area',c.area]]
+ const history=c.escalations.map(l=>'<div class="note wide"><b>'+esc(l.auth_name)+' · '+esc(l.designation)+'</b><br>'+esc(l.reason)+' &nbsp; · &nbsp; '+date(l.escalated_on)+'</div>').join('')
+ popup(title+' &nbsp;·&nbsp; '+idstr(id),'<div class="detail"><div class="row"><h2>'+esc(c.category)+'</h2>'+badge(c.status)+'</div><p>'+esc(c.description)+'</p></div><div class="grid">'+data.map(([l,v])=>'<div><small>'+l+'</small><b>'+esc(v)+'</b></div>').join('')+history+(c.resolved_on?'<div class="note wide RESOLVED">Resolved on '+date(c.resolved_on)+'</div>':'')+'</div><div class="actions row"><button id="done" onclick="dialog.close()">Close</button>'+(c.status==='OPEN'?btn('start','work','Start work'):c.status==='IN_PROGRESS'?btn('resolve','check','Mark resolved'):'')+'</div>')
+ if($('#start'))$('#start').onclick=async()=>{await api('complaints/'+id+'/status',{status:'IN_PROGRESS'},'PATCH');await show(current);await detail(id)}
+ if($('#resolve'))$('#resolve').onclick=async()=>{await api('complaints/'+id+'/resolve',{resolved_on:day.value});await show(current);await detail(id,'Complaint resolved')}
+}
+view.onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)detail(tr.dataset.id)}
+day.onchange=()=>{if(!day.value||!day.checkValidity())day.value='2026-11-02'}
+Promise.all([api('citizens'),api('departments')]).then(([c,d])=>{citizens=c;depts=d;show(0)})
+</script></body></html>
